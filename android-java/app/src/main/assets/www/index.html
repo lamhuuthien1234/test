@@ -1,0 +1,3232 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMDQ3ODc0NTEwMDk5NjM1NjY4MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzIzMWFhOGQzYjYxOTVhODhfaW5kZXguaHRtbC0zNTUifSwiZXhwIjoxNzk1Njk2OTkzLCJpYXQiOjE3OTU2OTMzOTMsImFsZyI6IlJTMjU2In0.YcxxBt6490rWivWrG7VacQcPh51KSK5GLGCaVYD1HeVxfgO6R676FgdYjRyOp60YUo2Ee4TXExZGRmKGQ97a_AriRPJtrTT5TxJu7Pz9rW84zDcY0J7jvo9LduRxUhpjqg_qHbNOlgzyoE2BnGpmKnejSE9Jmg-Y20Pp48Iu8JJHPTNrQdM3VZtqmURiUBVkVCIczMKi8CauOqjDws2r8G4Qs3s5ziqmLFNC5RpBqmde7rbJk_pSeY7_G3dV26cR736Q3N80KjcgYlln53Ih6jK6DJUB_G7ELY7stzjS0ENORtBS0bMLYszHux9_xRYzC3wS4qlKs-lSVODL0LqxHw","c_231aa8d3b6195a88_index.html-355")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LiftCut Studio">
+  <meta name="description" content="Tách nền chủ thể chạm-giữ kiểu iOS &amp; chế Sticker siêu tốc 60fps chạy AI trực tiếp trên thiết bị.">
+  <title>LiftCut Studio — Tách Nền &amp; Chế Sticker AI</title>
+
+  <!-- Inline PWA Manifest for Mobile Home Screen Installation -->
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;LiftCut Studio&quot;,&quot;short_name&quot;:&quot;LiftCut&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#000000&quot;,&quot;theme_color&quot;:&quot;#000000&quot;,&quot;orientation&quot;:&quot;portrait&quot;}">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <!-- JSZip CDN for Native Build Kit Exporter -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            oled: '#000000',
+            surfaceDark: '#121214',
+            surfaceElevated: '#1C1C1E',
+            iosBlue: '#0A84FF',
+            iosGreen: '#30D158',
+            iosText: '#F5F5F7',
+            iosMuted: '#8E8E93',
+          },
+          transitionTimingFunction: {
+            'ios-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+            'ios-smooth': 'cubic-bezier(0.22, 1, 0.36, 1)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       CORE OLED THEME & 60FPS GPU-ACCELERATED VISUAL SYSTEM
+       ========================================================================= */
+    :root {
+      --bg-oled: #000000;
+      --glass-bg: rgba(28, 28, 30, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-primary: #F5F5F7;
+      --text-secondary: #8E8E93;
+      --ios-blue: #0A84FF;
+      --ios-green: #30D158;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-oled);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Glassmorphism Surface */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-button {
+      background: rgba(44, 44, 46, 0.68);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .glass-button:hover {
+      background: rgba(58, 58, 62, 0.85);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .glass-button:active {
+      transform: scale(0.95);
+    }
+
+    /* Dark Transparency Checkerboard Grid */
+    .checkerboard-bg {
+      background-color: #121214;
+      background-image:
+        linear-gradient(45deg, #1C1C1E 25%, transparent 25%),
+        linear-gradient(-45deg, #1C1C1E 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1C1C1E 75%),
+        linear-gradient(-45deg, transparent 75%, #1C1C1E 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    /* =========================================================================
+       APPLE INTELLIGENCE RAINBOW GLOW & SHIMMER SWEEP
+       ========================================================================= */
+    @property --ai-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes aiRotate {
+      from { --ai-angle: 0deg; }
+      to { --ai-angle: 360deg; }
+    }
+
+    @keyframes aiSweep {
+      0% {
+        transform: translateX(-140%) skewX(-20deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.9;
+      }
+      80% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateX(240%) skewX(-20deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.015); }
+    }
+
+    /* Outer Rainbow Aura */
+    .ai-glow-frame {
+      position: relative;
+      border-radius: 26px;
+      will-change: transform;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ai-glow-frame::before,
+    .ai-glow-frame::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 28px;
+      background: conic-gradient(
+        from var(--ai-angle),
+        #007AFF,
+        #5856D6,
+        #AF52DE,
+        #FF2D55,
+        #FF9500,
+        #30D158,
+        #007AFF
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 0;
+      will-change: opacity, transform;
+    }
+
+    .ai-glow-frame::after {
+      inset: -12px;
+      filter: blur(26px);
+      z-index: -1;
+    }
+
+    .ai-glow-frame.is-scanning::before {
+      opacity: 1;
+      animation: aiRotate 2.1s linear infinite;
+    }
+
+    .ai-glow-frame.is-scanning::after {
+      opacity: 0.85;
+      animation: aiRotate 2.1s linear infinite, pulseHalo 1.8s ease-in-out infinite;
+    }
+
+    /* Fallback rotating gradient for browsers without @property support */
+    @supports not (background: paint(something)) {
+      @keyframes aiRotateFallback {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    }
+
+    /* Touch press tactile squeeze */
+    .ai-glow-frame.is-pressing {
+      transform: scale(0.985);
+    }
+
+    /* Lifted Subject Reveal */
+    .subject-lifted {
+      transform: scale(1.03);
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
+      will-change: transform, filter;
+    }
+
+    /* Light Beam Shimmer Overlay during AI Extraction */
+    .ai-shimmer-overlay {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 20;
+    }
+
+    .ai-shimmer-overlay.active {
+      opacity: 1;
+    }
+
+    .ai-shimmer-beam {
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(0, 122, 255, 0.18) 25%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 45, 85, 0.22) 75%,
+        transparent 100%
+      );
+      filter: blur(8px);
+      animation: aiSweep 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform, opacity;
+    }
+
+    /* Touch Hold Radial Ring */
+    .hold-ring {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+      z-index: 30;
+      background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(175,82,222,0.22) 45%, transparent 72%);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 24px rgba(10, 132, 255, 0.65);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .hold-ring.active {
+      transform: translate(-50%, -50%) scale(1.25);
+      opacity: 1;
+    }
+
+    /* Dynamic Island Toast */
+    .dynamic-island {
+      transform: translateX(-50%) translateY(-130%) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+      will-change: transform, opacity;
+    }
+
+    .dynamic-island.visible {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Floating Action Menu Spring Animation */
+    .floating-menu {
+      transform: translateY(20px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      will-change: transform, opacity;
+    }
+
+    .floating-menu.visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Custom iOS Range Slider */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].ios-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].ios-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    /* iOS Switch Toggle */
+    .ios-switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 9999px;
+      background: rgba(120, 120, 128, 0.36);
+      transition: background-color 0.25s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ios-switch.on {
+      background: var(--ios-green);
+    }
+
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ios-switch.on::after {
+      transform: translateX(18px);
+    }
+
+    /* Drag Active Dropzone */
+    .drag-over {
+      border-color: #0A84FF !important;
+      background: rgba(10, 132, 255, 0.12) !important;
+      transform: scale(1.01);
+    }
+
+    /* Tabular numbers for smooth progress & slider readouts */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Thin Scrollbar inside Modal only */
+    .modal-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-top-20{top:-5rem}.bottom-3{bottom:0.75rem}.left-1\/2{left:50%}.right-3{right:0.75rem}.top-3{top:0.75rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.hidden{display:none}.h-11{height:2.75rem}.h-16{height:4rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-\[54dvh\]{max-height:54dvh}.max-h-\[88dvh\]{max-height:88dvh}.max-h-full{max-height:100%}.min-h-0{min-height:0px}.min-h-\[40px\]{min-height:40px}.min-h-\[42px\]{min-height:42px}.min-h-\[44px\]{min-height:44px}.min-h-\[46px\]{min-height:46px}.w-11{width:2.75rem}.w-16{width:4rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-56{width:14rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[1px\]{width:1px}.w-auto{width:auto}.w-full{width:100%}.max-w-\[90vw\]{max-width:90vw}.max-w-\[92vw\]{max-width:92vw}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-xl{max-width:36rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-95{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.touch-none{touch-action:none}.select-none{-webkit-user-select:none;user-select:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[14px\]{border-radius:14px}.rounded-\[22px\]{border-radius:22px}.rounded-\[24px\]{border-radius:24px}.rounded-\[28px\]{border-radius:28px}.rounded-full{border-radius:9999px}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-\[\#FF9500\]\/25{border-color:rgb(255 149 0 / 0.25)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/40{border-color:rgb(255 255 255 / 0.4)}.border-t-\[\#0A84FF\]{--tw-border-opacity:1;border-top-color:rgb(10 132 255 / var(--tw-border-opacity, 1))}.bg-oled{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-\[\#111113\]\/95{background-color:rgb(17 17 19 / 0.95)}.bg-\[\#FF9500\]\/10{background-color:rgb(255 149 0 / 0.1)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/90{background-color:rgb(0 0 0 / 0.9)}.bg-iosBlue{--tw-bg-opacity:1;background-color:rgb(10 132 255 / var(--tw-bg-opacity, 1))}.bg-surfaceDark{--tw-bg-opacity:1;background-color:rgb(18 18 20 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/\[0\.04\]{background-color:rgb(255 255 255 / 0.04)}.bg-white\/\[0\.06\]{background-color:rgb(255 255 255 / 0.06)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-\[\#007AFF\]{--tw-gradient-from:#007AFF var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 122 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#007AFF\]\/20{--tw-gradient-from:rgb(0 122 255 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 122 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#0A84FF\]{--tw-gradient-from:#0A84FF var(--tw-gradient-from-position);--tw-gradient-to:rgb(10 132 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-\[\#5856D6\]{--tw-gradient-to:rgb(88 86 214 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #5856D6 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#AF52DE\]{--tw-gradient-to:rgb(175 82 222 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #AF52DE var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#AF52DE\]\/20{--tw-gradient-to:rgb(175 82 222 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(175 82 222 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-\[\#30D158\]{--tw-gradient-to:#30D158 var(--tw-gradient-to-position)}.to-\[\#AF52DE\]{--tw-gradient-to:#AF52DE var(--tw-gradient-to-position)}.to-\[\#FF2D55\]{--tw-gradient-to:#FF2D55 var(--tw-gradient-to-position)}.to-\[\#FF2D55\]\/20{--tw-gradient-to:rgb(255 45 85 / 0.2) var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-7{padding:1.75rem}.p-\[1\.5px\]{padding:1.5px}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-1{padding-bottom:0.25rem}.pb-2{padding-bottom:0.5rem}.pr-1{padding-right:0.25rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[14px\]{font-size:14px}.text-\[15px\]{font-size:15px}.text-\[17px\]{font-size:17px}.text-\[20px\]{font-size:20px}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-\[-0\.02em\]{letter-spacing:-0.02em}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-iosText{--tw-text-opacity:1;color:rgb(245 245 247 / var(--tw-text-opacity, 1))}.text-\[\#AF52DE\]{--tw-text-opacity:1;color:rgb(175 82 222 / var(--tw-text-opacity, 1))}.text-\[\#FF9500\]{--tw-text-opacity:1;color:rgb(255 149 0 / var(--tw-text-opacity, 1))}.text-\[\#FFD60A\]{--tw-text-opacity:1;color:rgb(255 214 10 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-iosBlue{--tw-text-opacity:1;color:rgb(10 132 255 / var(--tw-text-opacity, 1))}.text-iosGreen{--tw-text-opacity:1;color:rgb(48 209 88 / var(--tw-text-opacity, 1))}.text-iosMuted{--tw-text-opacity:1;color:rgb(142 142 147 / var(--tw-text-opacity, 1))}.text-iosText\/80{color:rgb(245 245 247 / 0.8)}.text-iosText\/90{color:rgb(245 245 247 / 0.9)}.text-iosText\/95{color:rgb(245 245 247 / 0.95)}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-40{opacity:0.4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_12px_36px_rgba\(0\2c 0\2c 0\2c 0\.85\)\]{--tw-shadow:0 12px 36px rgba(0,0,0,0.85);--tw-shadow-colored:0 12px 36px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-500\/25{--tw-shadow-color:rgb(59 130 246 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/30{--tw-shadow-color:rgb(99 102 241 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-purple-500\/20{--tw-shadow-color:rgb(168 85 247 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-2xl{--tw-backdrop-blur:blur(40px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.selection\:bg-iosBlue\/30 *::selection{background-color:rgb(10 132 255 / 0.3)}.selection\:bg-iosBlue\/30::selection{background-color:rgb(10 132 255 / 0.3)}.hover\:border-white\/25:hover{border-color:rgb(255 255 255 / 0.25)}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/90:hover{background-color:rgb(255 255 255 / 0.9)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:brightness-110:hover{--tw-brightness:brightness(1.1);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:max-h-\[58dvh\]{max-height:58dvh}.sm\:w-auto{width:auto}.sm\:max-w-\[78vw\]{max-width:78vw}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:p-10{padding:2.5rem}.sm\:p-6{padding:1.5rem}.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-\[14px\]{font-size:14px}.sm\:text-\[16px\]{font-size:16px}.sm\:text-\[22px\]{font-size:22px}}</style></head>
+
+<body class="bg-oled text-iosText flex flex-col justify-between relative selection:bg-iosBlue/30">
+
+  <!-- =========================================================================
+       DYNAMIC ISLAND TOAST (TOP-CENTER REAL-TIME FEEDBACK)
+       ========================================================================= -->
+  <div id="dynamicIsland" role="status" aria-live="polite" class="dynamic-island fixed top-3 left-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#111113]/95 border border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl max-w-[92vw]">
+    <div id="islandSpinner" class="hidden w-4 h-4 rounded-full border-2 border-white/20 border-t-[#0A84FF] animate-spin shrink-0"></div>
+    <span id="islandIcon" class="flex items-center justify-center shrink-0 text-iosBlue"></span>
+    <span id="islandText" class="text-[13px] font-medium tracking-tight text-iosText whitespace-nowrap truncate tabular-nums">Sẵn sàng</span>
+    <button id="islandActionBtn" class="hidden ml-1 px-2.5 py-0.5 text-[12px] font-semibold rounded-full bg-iosBlue text-white hover:bg-blue-500 active:scale-95 transition">
+      Thử lại
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       TOP MINIMAL HEADER BAR
+       ========================================================================= -->
+  <header class="w-full shrink-0 px-4 sm:px-6 pt-3 pb-2 flex items-center justify-between z-30">
+    <!-- Brand Identity -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#007AFF] via-[#AF52DE] to-[#FF2D55] p-[1.5px] shadow-lg shadow-purple-500/20">
+        <div class="w-full h-full rounded-[14px] bg-black/90 flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+        </div>
+      </div>
+      <div class="leading-tight">
+        <h1 class="text-[15px] sm:text-[16px] font-semibold tracking-[-0.02em] text-iosText flex items-center gap-1.5">
+          LiftCut Studio
+          <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/10 text-iosMuted">AI Local</span>
+        </h1>
+        <p class="text-[11px] text-iosMuted hidden sm:block">Chạm giữ tách nền &amp; chế Sticker tức thì</p>
+      </div>
+    </div>
+
+    <!-- Header Quick Actions -->
+    <div class="flex items-center gap-2">
+      <button id="btnChangePhoto" class="hidden glass-button min-h-[40px] px-3 sm:px-3.5 py-2 rounded-full text-[13px] font-medium text-iosText flex items-center gap-1.5 cursor-pointer" title="Chọn ảnh khác">
+        <i data-lucide="image-plus" class="w-4 h-4 text-iosBlue"></i>
+        <span class="hidden xs:inline sm:inline">Đổi ảnh</span>
+      </button>
+
+      <button id="btnOpenBuildModal" class="glass-button min-h-[40px] px-3 sm:px-3.5 py-2 rounded-full text-[13px] font-medium text-iosText flex items-center gap-1.5 cursor-pointer" title="Tải gói mã nguồn đóng gói APK Android (Java) &amp; EXE Windows (C#)">
+        <i data-lucide="package-open" class="w-4 h-4 text-[#AF52DE]"></i>
+        <span>Tải gói APK / EXE</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="fileInput" accept="image/*" class="hidden">
+
+  <!-- =========================================================================
+       CENTER STAGE WORKSPACE (DROPZONE + INTERACTIVE IMAGE / STICKER CANVAS)
+       ========================================================================= -->
+  <main id="workspaceMain" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center px-4 sm:px-6 py-2 relative overflow-hidden">
+
+    <!-- STATE 1: ZERO-FRICTION EMPTY DROPZONE -->
+    <section id="emptyState" class="w-full max-w-lg flex flex-col items-center justify-center transition-all duration-300">
+      <div id="dropZone" class="w-full glass-panel rounded-[28px] p-7 sm:p-10 flex flex-col items-center text-center cursor-pointer transition-all duration-300 hover:border-white/25 group relative overflow-hidden">
+        <!-- Subtle ambient rainbow glow behind icon -->
+        <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full bg-gradient-to-tr from-[#007AFF]/20 via-[#AF52DE]/20 to-[#FF2D55]/20 blur-3xl pointer-events-none"></div>
+
+        <div class="w-16 h-16 rounded-[22px] bg-white/[0.06] border border-white/15 flex items-center justify-center mb-5 shadow-inner group-hover:scale-105 transition-transform duration-300">
+          <i data-lucide="upload-cloud" class="w-8 h-8 text-iosBlue"></i>
+        </div>
+
+        <h2 class="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-iosText mb-2">
+          Chọn ảnh để tách nền
+        </h2>
+        <p class="text-[13px] sm:text-[14px] text-iosMuted leading-relaxed max-w-xs mb-6">
+          Chạm để chọn ảnh, kéo thả vào đây hoặc nhấn <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-iosText text-[11px] font-mono">Ctrl+V</kbd> để dán trực tiếp từ clipboard.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+          <button id="btnSelectFile" type="button" class="min-h-[44px] px-5 py-2.5 rounded-full bg-iosBlue hover:bg-blue-500 active:scale-95 text-white text-[14px] font-semibold flex items-center gap-2 shadow-lg shadow-blue-500/25 transition">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span>Chọn ảnh từ máy</span>
+          </button>
+
+          <button id="btnSamplePhoto" type="button" class="min-h-[44px] px-4 py-2.5 rounded-full glass-button text-iosText text-[14px] font-medium flex items-center gap-2">
+            <i data-lucide="wand-2" class="w-4 h-4 text-[#FF9500]"></i>
+            <span>Thử ảnh mẫu</span>
+          </button>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/10 w-full flex items-center justify-center gap-4 text-[11px] text-iosMuted">
+          <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-iosGreen"></i> 100% riêng tư trên máy</span>
+          <span class="flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5 text-[#FF9500]"></i> Miễn phí trọn đời</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATE 2: ACTIVE IMAGE / STICKER STAGE -->
+    <section id="editorStage" class="hidden w-full h-full flex flex-col items-center justify-center gap-3 min-h-0">
+
+      <!-- Canvas Frame with Apple Intelligence Rainbow Glow -->
+      <div id="stageWrapper" class="relative flex-1 min-h-0 w-full flex items-center justify-center">
+        <div id="aiGlowFrame" class="ai-glow-frame relative max-w-full max-h-full flex items-center justify-center cursor-pointer touch-none">
+
+          <!-- Inner Rounded Viewport -->
+          <div id="canvasSurface" class="relative z-10 rounded-[24px] overflow-hidden bg-surfaceDark border border-white/10 flex items-center justify-center shadow-2xl transition-colors duration-500">
+
+            <!-- Original Photo Display -->
+            <img id="originalPreview" alt="Ảnh gốc" draggable="false" class="block max-w-[90vw] sm:max-w-[78vw] max-h-[54dvh] sm:max-h-[58dvh] w-auto h-auto object-contain select-none transition-opacity duration-500">
+
+            <!-- Composited Transparent Sticker Canvas (Layered cleanly on top) -->
+            <canvas id="stickerCanvas" class="hidden max-w-[90vw] sm:max-w-[78vw] max-h-[54dvh] sm:max-h-[58dvh] w-auto h-auto object-contain select-none"></canvas>
+
+            <!-- Apple Intelligence Shimmer Sweep Overlay -->
+            <div id="aiShimmer" class="ai-shimmer-overlay">
+              <div class="ai-shimmer-beam"></div>
+            </div>
+
+            <!-- Interactive Touch-Hold Ripple Ring -->
+            <div id="holdRing" class="hold-ring"></div>
+
+            <!-- Subtle Hold-to-Lift Hint Badge (Before extraction) -->
+            <div id="liftHintBadge" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full glass-panel text-[12px] font-medium text-iosText/95 flex items-center gap-1.5 pointer-events-none whitespace-nowrap shadow-lg">
+              <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-iosBlue"></i>
+              <span>Chạm giữ vào chủ thể để tách nền</span>
+            </div>
+
+            <!-- Hold-to-Compare Original Pill (After extraction) -->
+            <button id="btnPeekOriginal" type="button" class="hidden absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full glass-panel text-[12px] font-medium text-iosText/90 flex items-center gap-1.5 active:scale-95 transition" title="Giữ để so sánh với ảnh gốc">
+              <i data-lucide="eye" class="w-3.5 h-3.5 text-iosMuted"></i>
+              <span>Ảnh gốc</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRE-EXTRACTION QUICK ACTION (Convenient for Desktop Mouse & 1-Tap Users) -->
+      <div id="preExtractControls" class="shrink-0 flex items-center justify-center gap-2.5 pb-2">
+        <button id="btnLiftNow" type="button" class="min-h-[46px] px-6 py-2.5 rounded-full bg-gradient-to-r from-[#007AFF] via-[#5856D6] to-[#AF52DE] hover:brightness-110 active:scale-95 text-white text-[14px] font-semibold flex items-center gap-2 shadow-lg shadow-indigo-500/30 transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Tách chủ thể ngay</span>
+        </button>
+      </div>
+
+      <!-- POST-EXTRACTION FLOATING GLASS ACTION MENU + STICKER DOCK -->
+      <div id="postExtractContainer" class="floating-menu shrink-0 w-full max-w-xl flex flex-col items-center gap-2.5 pb-1">
+
+        <!-- Row 1: Floating Glass Action Menu (Copy / Save PNG / Share) -->
+        <div class="glass-panel rounded-full p-1.5 flex items-center justify-center gap-1.5 shadow-2xl">
+          <button id="btnCopyPng" type="button" class="min-h-[42px] px-4 sm:px-5 py-2 rounded-full bg-white text-black hover:bg-white/90 active:scale-95 text-[13px] sm:text-[14px] font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy</span>
+          </button>
+
+          <button id="btnSavePng" type="button" class="min-h-[42px] px-4 sm:px-5 py-2 rounded-full bg-iosBlue hover:bg-blue-500 active:scale-95 text-white text-[13px] sm:text-[14px] font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Lưu PNG</span>
+          </button>
+
+          <button id="btnSharePng" type="button" class="min-h-[42px] px-4 sm:px-5 py-2 rounded-full glass-button text-iosText text-[13px] sm:text-[14px] font-medium flex items-center gap-1.5">
+            <i data-lucide="share" class="w-4 h-4 text-iosBlue"></i>
+            <span>Share</span>
+          </button>
+        </div>
+
+        <!-- Row 2: Instant Sticker Studio Controls (Compact Glass Dock) -->
+        <div class="glass-panel w-full rounded-[22px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- White Outline Toggle & Thickness Slider -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+            <div class="flex items-center justify-between sm:justify-start gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-white border-2 border-white/40 shadow-sm shrink-0"></span>
+                <span class="text-[13px] font-medium text-iosText whitespace-nowrap">Viền trắng</span>
+              </div>
+              <button id="toggleOutline" type="button" role="switch" aria-checked="false" aria-label="Bật viền trắng sticker" class="ios-switch"></button>
+            </div>
+
+            <!-- Thickness Slider (Visible & interactive smoothly) -->
+            <div id="outlineSliderWrap" class="flex items-center gap-2.5 flex-1 opacity-40 pointer-events-none transition-opacity duration-200">
+              <input id="outlineRange" type="range" min="0" max="30" value="12" step="1" class="ios-slider flex-1 w-full" aria-label="Độ dày viền trắng">
+              <span id="outlineValue" class="text-[12px] font-semibold text-iosMuted tabular-nums w-9 text-right">12px</span>
+            </div>
+          </div>
+
+          <div class="hidden sm:block w-[1px] h-6 bg-white/10"></div>
+
+          <!-- Drop Shadow Toggle -->
+          <div class="flex items-center justify-between sm:justify-start gap-2.5 shrink-0">
+            <div class="flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-iosMuted"></i>
+              <span class="text-[13px] font-medium text-iosText whitespace-nowrap">Đổ bóng</span>
+            </div>
+            <button id="toggleShadow" type="button" role="switch" aria-checked="true" aria-label="Bật đổ bóng sticker" class="ios-switch on"></button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       NATIVE BUILD KIT MODAL (ANDROID JAVA APK + WINDOWS C# EXE + CI/CD)
+       ========================================================================= -->
+  <div id="buildModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md transition-opacity duration-300 opacity-0">
+    <div id="buildModalCard" class="glass-panel w-full max-w-lg rounded-[28px] p-5 sm:p-6 text-iosText shadow-2xl transform scale-95 transition-transform duration-300 max-h-[88dvh] flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 mb-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#007AFF] via-[#AF52DE] to-[#30D158] flex items-center justify-center shadow-lg shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h3 class="text-[17px] font-semibold tracking-[-0.02em]">Gói Build Native (APK &amp; EXE)</h3>
+            <p class="text-[12px] text-iosMuted">Android Java + Windows C# WPF WebView2 + Auto CI/CD</p>
+          </div>
+        </div>
+        <button id="btnCloseBuildModal" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-iosMuted hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-scroll overflow-y-auto pr-1 space-y-3.5 text-[13px] leading-relaxed text-iosText/90 flex-1">
+        <!-- Clear Technical Explanation -->
+        <div class="p-3.5 rounded-2xl bg-[#FF9500]/10 border border-[#FF9500]/25 text-[#FFD60A]">
+          <p class="font-medium flex items-center gap-1.5 mb-1">
+            <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+            Vì sao cần tải gói Build Kit (.zip)?
+          </p>
+          <p class="text-[12px] text-iosText/80 leading-relaxed">
+            Trình duyệt web hoạt động trong môi trường sandbox nên không thể tự biên dịch trực tiếp ra tệp nhị phân ký số <code>.apk</code> hay <code>.exe</code> thật. Gói <strong>Native Build Kit</strong> này nén sẵn toàn bộ mã nguồn tối ưu và file <strong>GitHub Actions</strong> — bạn chỉ cần đẩy lên GitHub để máy chủ tự biên dịch ra file cài đặt thật 100% mà không cần cài Android Studio hay Visual Studio!
+          </p>
+        </div>
+
+        <!-- Included Architecture Breakdown -->
+        <div class="space-y-2">
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-iosMuted">Thành phần nén sẵn trong file .ZIP</p>
+
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+            <i data-lucide="smartphone" class="w-4 h-4 text-iosGreen mt-0.5 shrink-0"></i>
+            <div>
+              <p class="font-semibold text-iosText">android-java/ (Android Native Bridge + Capacitor)</p>
+              <p class="text-[12px] text-iosMuted"><code>MainActivity.java</code> tăng tốc phần cứng WebView kèm <code>@JavascriptInterface AndroidBridge</code> cho rung Haptic gốc, lưu ảnh thẳng vào MediaStore Gallery &amp; Share Intent.</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+            <i data-lucide="monitor" class="w-4 h-4 text-iosBlue mt-0.5 shrink-0"></i>
+            <div>
+              <p class="font-semibold text-iosText">windows-csharp/ (C# WPF + Microsoft WebView2)</p>
+              <p class="text-[12px] text-iosMuted"><code>MainWindow.xaml.cs</code> tích hợp cầu nối <code>WebMessageReceived</code> copy PNG trong suốt thẳng vào Windows Clipboard và hộp thoại Save gốc, xuất file <code>.exe</code> đơn lẻ.</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+            <i data-lucide="git-branch" class="w-4 h-4 text-[#AF52DE] mt-0.5 shrink-0"></i>
+            <div>
+              <p class="font-semibold text-iosText">.github/workflows/build-all.yml + README_VI.md</p>
+              <p class="text-[12px] text-iosMuted">Tự động biên dịch đồng thời <code>app-release.apk</code> &amp; <code>LiftCutStudio.exe</code> ngay trên cloud cùng hướng dẫn 3 bước tiếng Việt.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer Action -->
+      <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-end gap-2.5 shrink-0">
+        <button id="btnCancelBuildModal" type="button" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-full glass-button text-[13px] font-medium text-iosText">
+          Đóng
+        </button>
+        <button id="btnDownloadBuildKit" type="button" class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full bg-gradient-to-r from-[#0A84FF] via-[#5856D6] to-[#AF52DE] hover:brightness-110 active:scale-95 text-white text-[14px] font-semibold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition">
+          <i data-lucide="download-cloud" class="w-4 h-4"></i>
+          <span>Tải Native Build Kit (.zip)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC (ESM MODULE: AI ENGINE + 60FPS STICKER ENGINE + BRIDGES)
+       ========================================================================= -->
+  <script type="module">
+    /* -------------------------------------------------------------------------
+       1. CAPTURE PRISTINE HTML SNAPSHOT BEFORE ANY DOM MUTATION (FOR ZIP EXPORT)
+       ------------------------------------------------------------------------- */
+    const PRISTINE_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /* -------------------------------------------------------------------------
+       2. STATE MANAGEMENT (STRICTLY STATELESS — NO HISTORY/INDEXEDDB BLOAT)
+       ------------------------------------------------------------------------- */
+    const state = {
+      sourceUrl: null,            // Active ObjectURL for original photo
+      sourceFile: null,           // Active File/Blob resized for fast inference
+      sourceImage: null,          // HTMLImageElement of original
+      cutoutBitmap: null,         // Trimmed transparent subject canvas/ImageBitmap
+      silhouetteCanvas: null,     // Precomputed solid white silhouette for 60fps outline
+      isProcessing: false,        // True while AI is segmenting
+      isExtracted: false,         // True once cutout is ready
+      outlineEnabled: false,      // White sticker border toggle
+      outlineWidth: 12,           // Border thickness in px (0..30)
+      shadowEnabled: true,        // Natural sticker drop shadow toggle
+      renderQueued: false,        // rAF throttle flag for locked 60fps
+      aiModule: null,             // Cached dynamic import of @imgly/background-removal
+      toastTimer: null,
+      holdTimer: null,
+      isHolding: false,
+    };
+
+    // Maximum internal edge resolution for lightning-fast mobile & desktop inference
+    const MAX_INFERENCE_EDGE = 1600;
+    // Extra canvas margin so thick white outlines + drop shadow never clip
+    const STICKER_PADDING = 44;
+
+    /* -------------------------------------------------------------------------
+       3. DOM ELEMENT REFERENCES
+       ------------------------------------------------------------------------- */
+    const el = {
+      dynamicIsland: document.getElementById('dynamicIsland'),
+      islandSpinner: document.getElementById('islandSpinner'),
+      islandIcon: document.getElementById('islandIcon'),
+      islandText: document.getElementById('islandText'),
+      islandActionBtn: document.getElementById('islandActionBtn'),
+
+      btnChangePhoto: document.getElementById('btnChangePhoto'),
+      btnOpenBuildModal: document.getElementById('btnOpenBuildModal'),
+      fileInput: document.getElementById('fileInput'),
+
+      workspaceMain: document.getElementById('workspaceMain'),
+      emptyState: document.getElementById('emptyState'),
+      dropZone: document.getElementById('dropZone'),
+      btnSelectFile: document.getElementById('btnSelectFile'),
+      btnSamplePhoto: document.getElementById('btnSamplePhoto'),
+
+      editorStage: document.getElementById('editorStage'),
+      aiGlowFrame: document.getElementById('aiGlowFrame'),
+      canvasSurface: document.getElementById('canvasSurface'),
+      originalPreview: document.getElementById('originalPreview'),
+      stickerCanvas: document.getElementById('stickerCanvas'),
+      aiShimmer: document.getElementById('aiShimmer'),
+      holdRing: document.getElementById('holdRing'),
+      liftHintBadge: document.getElementById('liftHintBadge'),
+      btnPeekOriginal: document.getElementById('btnPeekOriginal'),
+
+      preExtractControls: document.getElementById('preExtractControls'),
+      btnLiftNow: document.getElementById('btnLiftNow'),
+      postExtractContainer: document.getElementById('postExtractContainer'),
+
+      btnCopyPng: document.getElementById('btnCopyPng'),
+      btnSavePng: document.getElementById('btnSavePng'),
+      btnSharePng: document.getElementById('btnSharePng'),
+
+      toggleOutline: document.getElementById('toggleOutline'),
+      outlineSliderWrap: document.getElementById('outlineSliderWrap'),
+      outlineRange: document.getElementById('outlineRange'),
+      outlineValue: document.getElementById('outlineValue'),
+      toggleShadow: document.getElementById('toggleShadow'),
+
+      buildModalBackdrop: document.getElementById('buildModalBackdrop'),
+      buildModalCard: document.getElementById('buildModalCard'),
+      btnCloseBuildModal: document.getElementById('btnCloseBuildModal'),
+      btnCancelBuildModal: document.getElementById('btnCancelBuildModal'),
+      btnDownloadBuildKit: document.getElementById('btnDownloadBuildKit'),
+    };
+
+    // Initialize Lucide icons safely
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+    refreshIcons();
+
+    /* -------------------------------------------------------------------------
+       4. NATIVE BRIDGE HOOKS (ANDROID JAVA + WINDOWS C# WEBVIEW2 + WEB FALLBACK)
+       ------------------------------------------------------------------------- */
+
+    /**
+     * Triggers tactile haptic pulse on Android Native Bridge, C# bridge, or Web Vibration API.
+     */
+    function triggerHaptic(durationMs = 25) {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === 'function') {
+          window.AndroidBridge.vibrate(durationMs);
+          return;
+        }
+        if (window.chrome?.webview?.postMessage) {
+          window.chrome.webview.postMessage(JSON.stringify({ action: 'haptic', duration: durationMs }));
+        }
+        if (navigator.vibrate) {
+          navigator.vibrate(durationMs);
+        }
+      } catch (_) {
+        // Ignore gracefully on unsupported desktop browsers
+      }
+    }
+
+    /**
+     * Converts current composited sticker canvas to PNG Blob & Base64 data URL.
+     */
+    function exportStickerBlob() {
+      return new Promise((resolve, reject) => {
+        el.stickerCanvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Không thể xuất ảnh PNG từ canvas.'));
+        }, 'image/png', 1.0);
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    /**
+     * Saves transparent PNG via Native Bridge (APK / EXE) or standard Web Download.
+     */
+    async function savePng() {
+      if (!state.isExtracted) return;
+      triggerHaptic(20);
+      const filename = `liftcut-sticker-${Date.now()}.png`;
+
+      try {
+        const blob = await exportStickerBlob();
+
+        // 1. Android Java Native Bridge
+        if (window.AndroidBridge && typeof window.AndroidBridge.savePngBase64 === 'function') {
+          const base64 = await blobToBase64(blob);
+          window.AndroidBridge.savePngBase64(base64, filename);
+          showToast('Đã lưu vào Thư viện ảnh', { type: 'success', duration: 2600 });
+          return;
+        }
+
+        // 2. Windows C# WPF WebView2 Bridge
+        if (window.chrome?.webview?.postMessage) {
+          const base64 = await blobToBase64(blob);
+          window.chrome.webview.postMessage(JSON.stringify({
+            action: 'savePng',
+            filename,
+            base64
+          }));
+          showToast('Đang mở hộp thoại lưu trên Windows...', { type: 'success', duration: 2600 });
+          return;
+        }
+
+        // 3. Standard Web Browser Download
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+
+        showToast('Đã tải xuống file PNG trong suốt!', { type: 'success', duration: 2600 });
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể lưu ảnh PNG', { type: 'error', duration: 3000 });
+      }
+    }
+
+    /**
+     * Copies transparent PNG via Native Bridge (C# / Android) or Web ClipboardItem API.
+     */
+    async function copyPng() {
+      if (!state.isExtracted) return;
+      triggerHaptic(20);
+
+      try {
+        const blob = await exportStickerBlob();
+
+        // 1. Windows C# WPF WebView2 Bridge (true transparent PNG clipboard)
+        if (window.chrome?.webview?.postMessage) {
+          const base64 = await blobToBase64(blob);
+          window.chrome.webview.postMessage(JSON.stringify({
+            action: 'copyPng',
+            base64
+          }));
+          showToast('Đã copy Sticker vào Windows Clipboard!', { type: 'success', duration: 2600 });
+          return;
+        }
+
+        // 2. Android Java Native Bridge
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyPngBase64 === 'function') {
+          const base64 = await blobToBase64(blob);
+          window.AndroidBridge.copyPngBase64(base64);
+          showToast('Đã copy Sticker! Dán ngay vào Zalo/Messenger', { type: 'success', duration: 2800 });
+          return;
+        }
+
+        // 3. Web Clipboard API (ClipboardItem)
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': blob })
+          ]);
+          showToast('Đã copy PNG trong suốt! Dán Ctrl+V ngay', { type: 'success', duration: 2800 });
+          return;
+        }
+
+        throw new Error('CLIPBOARD_UNSUPPORTED');
+      } catch (err) {
+        console.warn('Clipboard copy fallback:', err);
+        showToast('Trình duyệt chặn copy ảnh — bấm Lưu PNG nhé!', {
+          type: 'warning',
+          duration: 4200,
+          actionLabel: 'Lưu PNG',
+          onAction: () => savePng()
+        });
+      }
+    }
+
+    /**
+     * Shares transparent PNG via Android Intent, Web Share Level 2, or graceful fallback.
+     */
+    async function sharePng() {
+      if (!state.isExtracted) return;
+      triggerHaptic(20);
+      const filename = `liftcut-sticker-${Date.now()}.png`;
+
+      try {
+        const blob = await exportStickerBlob();
+
+        // 1. Android Java Native Share Sheet
+        if (window.AndroidBridge && typeof window.AndroidBridge.sharePngBase64 === 'function') {
+          const base64 = await blobToBase64(blob);
+          window.AndroidBridge.sharePngBase64(base64, filename);
+          return;
+        }
+
+        // 2. Native Web Share API with File support
+        const pngFile = new File([blob], filename, { type: 'image/png' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [pngFile] })) {
+          await navigator.share({
+            files: [pngFile],
+            title: 'LiftCut Sticker',
+            text: 'Sticker tách nền siêu tốc từ LiftCut Studio'
+          });
+          showToast('Đã chia sẻ Sticker!', { type: 'success', duration: 2400 });
+          return;
+        }
+
+        // 3. Graceful Desktop Fallback
+        showToast('Thiết bị chưa hỗ trợ Share gốc — đang lưu PNG...', { type: 'info', duration: 2600 });
+        await savePng();
+      } catch (err) {
+        // User cancelling share sheet throws AbortError — stay silent
+        if (err && err.name === 'AbortError') return;
+        console.warn('Share fallback:', err);
+        showToast('Không mở được bảng chia sẻ — đã chuyển sang Lưu PNG', { type: 'info', duration: 2800 });
+        await savePng();
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       5. DYNAMIC ISLAND TOAST CONTROLLER
+       ------------------------------------------------------------------------- */
+    function showToast(message, options = {}) {
+      const {
+        type = 'info',       // 'info' | 'loading' | 'success' | 'warning' | 'error'
+        duration = 2800,     // 0 means persistent until next update
+        actionLabel = null,
+        onAction = null
+      } = options;
+
+      if (state.toastTimer) {
+        clearTimeout(state.toastTimer);
+        state.toastTimer = null;
+      }
+
+      el.islandText.textContent = message;
+
+      // Configure Icon / Spinner
+      el.islandSpinner.classList.toggle('hidden', type !== 'loading');
+      el.islandIcon.classList.toggle('hidden', type === 'loading');
+
+      const iconMap = {
+        info: { name: 'sparkles', color: 'text-[#0A84FF]' },
+        success: { name: 'check-circle-2', color: 'text-[#30D158]' },
+        warning: { name: 'alert-circle', color: 'text-[#FF9500]' },
+        error: { name: 'x-circle', color: 'text-[#FF453A]' },
+      };
+
+      if (type !== 'loading') {
+        const cfg = iconMap[type] || iconMap.info;
+        el.islandIcon.className = `flex items-center justify-center shrink-0 ${cfg.color}`;
+        el.islandIcon.innerHTML = `<i data-lucide="${cfg.name}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      }
+
+      // Configure optional CTA button inside toast
+      if (actionLabel && typeof onAction === 'function') {
+        el.islandActionBtn.textContent = actionLabel;
+        el.islandActionBtn.classList.remove('hidden');
+        el.islandActionBtn.onclick = () => {
+          hideToast();
+          onAction();
+        };
+      } else {
+        el.islandActionBtn.classList.add('hidden');
+        el.islandActionBtn.onclick = null;
+      }
+
+      el.dynamicIsland.classList.add('visible');
+
+      if (duration > 0) {
+        state.toastTimer = setTimeout(() => hideToast(), duration);
+      }
+    }
+
+    function hideToast() {
+      el.dynamicIsland.classList.remove('visible');
+    }
+
+    /* -------------------------------------------------------------------------
+       6. IMAGE LOADING, SMART DOWNSCALING & STATELESS MEMORY CLEANUP
+       ------------------------------------------------------------------------- */
+
+    /**
+     * Frees previous ObjectURL and canvas buffers immediately (Stateless Architecture).
+     */
+    function cleanupWorkspaceMemory() {
+      if (state.sourceUrl) {
+        URL.revokeObjectURL(state.sourceUrl);
+        state.sourceUrl = null;
+      }
+      state.sourceFile = null;
+      state.sourceImage = null;
+      state.cutoutBitmap = null;
+      state.silhouetteCanvas = null;
+      state.isExtracted = false;
+      state.isProcessing = false;
+    }
+
+    /**
+     * Downscales huge camera photos smoothly to MAX_INFERENCE_EDGE (1600px)
+     * to guarantee ultra-fast AI inference and low RAM on Android devices.
+     */
+    function smartResizeImage(fileOrBlob) {
+      return new Promise((resolve, reject) => {
+        const tempUrl = URL.createObjectURL(fileOrBlob);
+        const img = new Image();
+        img.onload = () => {
+          let { naturalWidth: w, naturalHeight: h } = img;
+          const maxEdge = Math.max(w, h);
+
+          if (maxEdge <= MAX_INFERENCE_EDGE) {
+            resolve({ blob: fileOrBlob, url: tempUrl, img });
+            return;
+          }
+
+          const scale = MAX_INFERENCE_EDGE / maxEdge;
+          const targetW = Math.round(w * scale);
+          const targetH = Math.round(h * scale);
+
+          const off = document.createElement('canvas');
+          off.width = targetW;
+          off.height = targetH;
+          const ctx = off.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          URL.revokeObjectURL(tempUrl);
+          off.toBlob((resizedBlob) => {
+            if (!resizedBlob) return reject(new Error('Lỗi nén kích thước ảnh.'));
+            const resizedUrl = URL.createObjectURL(resizedBlob);
+            const resizedImg = new Image();
+            resizedImg.onload = () => resolve({ blob: resizedBlob, url: resizedUrl, img: resizedImg });
+            resizedImg.onerror = reject;
+            resizedImg.src = resizedUrl;
+          }, 'image/png', 0.96);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          reject(new Error('Không thể đọc định dạng ảnh này.'));
+        };
+        img.src = tempUrl;
+      });
+    }
+
+    /**
+     * Loads a user photo into the stage ready for Touch-Hold Subject Lifting.
+     */
+    async function loadUserImage(fileOrBlob) {
+      if (!fileOrBlob || !fileOrBlob.type.startsWith('image/')) {
+        showToast('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP)', { type: 'warning', duration: 2800 });
+        return;
+      }
+
+      cleanupWorkspaceMemory();
+      showToast('Đang nạp ảnh...', { type: 'loading', duration: 0 });
+
+      try {
+        const { blob, url, img } = await smartResizeImage(fileOrBlob);
+        state.sourceFile = blob;
+        state.sourceUrl = url;
+        state.sourceImage = img;
+
+        // Reset Stage UI to Pre-Extraction state
+        el.originalPreview.src = url;
+        el.originalPreview.classList.remove('hidden', 'opacity-0');
+        el.stickerCanvas.classList.add('hidden');
+        el.stickerCanvas.classList.remove('subject-lifted');
+        el.canvasSurface.classList.remove('checkerboard-bg');
+        el.aiGlowFrame.classList.remove('is-scanning', 'is-pressing');
+        el.aiShimmer.classList.remove('active');
+
+        el.emptyState.classList.add('hidden');
+        el.editorStage.classList.remove('hidden');
+        el.btnChangePhoto.classList.remove('hidden');
+
+        el.liftHintBadge.classList.remove('hidden');
+        el.btnPeekOriginal.classList.add('hidden');
+        el.preExtractControls.classList.remove('hidden');
+        el.postExtractContainer.classList.remove('visible');
+
+        showToast('Chạm giữ vào chủ thể để tách nền!', { type: 'info', duration: 2600 });
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể mở ảnh này, hãy thử ảnh khác', { type: 'error', duration: 3200 });
+      }
+    }
+
+    /**
+     * Loads a high-clarity 1-Click Sample Photo (tries CORS-friendly real photo first,
+     * falls back instantaneously to a high-detail procedural studio mascot canvas if offline).
+     */
+    async function loadSamplePhoto() {
+      triggerHaptic(15);
+      showToast('Đang tải ảnh mẫu...', { type: 'loading', duration: 0 });
+
+      const sampleUrls = [
+        'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
+        'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1000&q=85'
+      ];
+
+      for (const url of sampleUrls) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const resp = await fetch(url, { mode: 'cors', signal: controller.signal });
+          clearTimeout(timer);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            await loadUserImage(blob);
+            return;
+          }
+        } catch (_) {
+          // Try next or fallback to procedural canvas
+        }
+      }
+
+      // Offline Procedural Studio Sample Photo (Cute 3D-Shaded Cat Mascot on Studio Gradient)
+      const blob = await createOfflineSampleBlob();
+      await loadUserImage(blob);
+    }
+
+    function createOfflineSampleBlob() {
+      return new Promise((resolve) => {
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 900;
+        const ctx = c.getContext('2d');
+
+        // Vibrant sunset studio background
+        const bg = ctx.createLinearGradient(0, 0, 900, 900);
+        bg.addColorStop(0, '#1e3a8a');
+        bg.addColorStop(0.55, '#7c3aed');
+        bg.addColorStop(1, '#ec4899');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 900, 900);
+
+        // Soft studio bokeh circles
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath(); ctx.arc(170, 190, 90, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(760, 260, 120, 0, Math.PI * 2); ctx.fill();
+
+        // Stylized 3D Ginger Cat Mascot Centerpiece
+        ctx.save();
+        ctx.translate(450, 490);
+
+        // Ears
+        const drawEar = (dir) => {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(dir * 55, -170);
+          ctx.lineTo(dir * 165, -285);
+          ctx.lineTo(dir * 185, -90);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#fbcfe8';
+          ctx.beginPath();
+          ctx.moveTo(dir * 82, -165);
+          ctx.lineTo(dir * 148, -242);
+          ctx.lineTo(dir * 158, -118);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawEar(-1);
+        drawEar(1);
+
+        // Torso
+        const bodyGrad = ctx.createRadialGradient(-30, 80, 40, 0, 140, 260);
+        bodyGrad.addColorStop(0, '#fdba74');
+        bodyGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 185, 195, 175, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // White belly patch
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath();
+        ctx.ellipse(0, 210, 115, 115, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        const headGrad = ctx.createRadialGradient(-45, -90, 30, 0, -40, 220);
+        headGrad.addColorStop(0, '#fed7aa');
+        headGrad.addColorStop(0.55, '#fb923c');
+        headGrad.addColorStop(1, '#c2410c');
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, -40, 205, 175, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cool Sunglasses
+        ctx.fillStyle = '#09090b';
+        ctx.strokeStyle = '#f5f5f7';
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect(-148, -92, 130, 74, 24); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(18, -92, 130, 74, 24); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-18, -62); ctx.lineTo(18, -62); ctx.stroke();
+
+        // Sunglass glare
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath(); ctx.roundRect(-130, -80, 44, 14, 8); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(36, -80, 44, 14, 8); ctx.fill();
+
+        // Cute nose & smile
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.moveTo(-16, 4); ctx.lineTo(16, 4); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = '#431407';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-20, 26, 20, 0.1 * Math.PI, 0.95 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(20, 26, 20, 0.05 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+
+        ctx.restore();
+        c.toBlob((blob) => resolve(blob), 'image/png');
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       7. CLIENT-SIDE AI SUBJECT EXTRACTION (@imgly/background-removal ONNX/WASM)
+       ------------------------------------------------------------------------- */
+
+    /**
+     * Dynamically loads @imgly/background-removal from ESM CDN once and caches it.
+     */
+    async function loadAiEngine() {
+      if (state.aiModule) return state.aiModule;
+      const mod = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+      state.aiModule = mod;
+      return mod;
+    }
+
+    /**
+     * Translates internal ONNX/WASM download keys into friendly Vietnamese progress labels.
+     */
+    function formatAiProgress(key, current, total) {
+      const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : null;
+      if (key && key.includes('fetch')) {
+        return pct !== null ? `Đang tải mô hình AI... ${pct}%` : 'Đang tải mô hình AI...';
+      }
+      if (key && key.includes('compute')) {
+        return 'AI đang quét viền chủ thể...';
+      }
+      return pct !== null ? `Đang xử lý AI... ${pct}%` : 'Đang tách chủ thể...';
+    }
+
+    /**
+     * Fast local Smart Edge/Floodfill Fallback in case network blocks WASM CDN downloads.
+     */
+    function runOfflineSmartFallback(img) {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const data = imageData.data;
+
+      // Sample 4 corners to estimate dominant backdrop color
+      const corners = [
+        0,
+        (w - 1) * 4,
+        ((h - 1) * w) * 4,
+        ((h - 1) * w + (w - 1)) * 4
+      ];
+      let bgR = 0, bgG = 0, bgB = 0;
+      for (const idx of corners) {
+        bgR += data[idx];
+        bgG += data[idx + 1];
+        bgB += data[idx + 2];
+      }
+      bgR /= 4; bgG /= 4; bgB /= 4;
+
+      // Flood-fill from image edges with soft alpha feathering
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const pushIfBg = (x, y) => {
+        const pos = y * w + x;
+        if (visited[pos]) return;
+        const p4 = pos * 4;
+        const dist = Math.hypot(data[p4] - bgR, data[p4 + 1] - bgG, data[p4 + 2] - bgB);
+        if (dist < 105) {
+          visited[pos] = 1;
+          queue[tail++] = pos;
+        }
+      };
+
+      for (let x = 0; x < w; x++) { pushIfBg(x, 0); pushIfBg(x, h - 1); }
+      for (let y = 0; y < h; y++) { pushIfBg(0, y); pushIfBg(w - 1, y); }
+
+      while (head < tail) {
+        const pos = queue[head++];
+        const x = pos % w;
+        const y = (pos - x) / w;
+        const p4 = pos * 4;
+        data[p4 + 3] = 0;
+
+        if (x > 0) pushIfBg(x - 1, y);
+        if (x < w - 1) pushIfBg(x + 1, y);
+        if (y > 0) pushIfBg(x, y - 1);
+        if (y < h - 1) pushIfBg(x, y + 1);
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+      return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+    }
+
+    /**
+     * Main Subject Extraction Pipeline with Apple Intelligence Glow & Reveal Physics.
+     */
+    async function extractSubject(useOfflineFallback = false) {
+      if (!state.sourceFile || state.isProcessing || state.isExtracted) return;
+
+      state.isProcessing = true;
+      triggerHaptic(30);
+
+      // Launch Apple Intelligence Rainbow Glow & Shimmer Beam
+      el.aiGlowFrame.classList.remove('is-pressing');
+      el.aiGlowFrame.classList.add('is-scanning');
+      el.aiShimmer.classList.add('active');
+      el.liftHintBadge.classList.add('hidden');
+      el.preExtractControls.classList.add('hidden');
+
+      showToast(
+        useOfflineFallback ? 'Đang tách nhanh chế độ dự phòng...' : 'Đang khởi chạy AI tách nền...',
+        { type: 'loading', duration: 0 }
+      );
+
+      try {
+        let cutoutBlob;
+
+        if (useOfflineFallback) {
+          await new Promise((r) => setTimeout(r, 420)); // Keep animation smooth
+          cutoutBlob = await runOfflineSmartFallback(state.sourceImage);
+        } else {
+          const { removeBackground } = await loadAiEngine();
+          cutoutBlob = await removeBackground(state.sourceFile, {
+            model: 'isnet_quint8',
+            output: { format: 'image/png', quality: 1 },
+            progress: (key, current, total) => {
+              if (state.isProcessing) {
+                el.islandText.textContent = formatAiProgress(key, current, total);
+              }
+            }
+          });
+        }
+
+        // Convert AI cutout Blob into tightly cropped offscreen canvas + white silhouette
+        await prepareCutoutAssets(cutoutBlob);
+
+        // Reveal Transition: Fade to dark checkerboard & lift subject with spring feel
+        state.isProcessing = false;
+        state.isExtracted = true;
+
+        el.aiGlowFrame.classList.remove('is-scanning');
+        el.aiShimmer.classList.remove('active');
+
+        el.originalPreview.classList.add('hidden');
+        el.canvasSurface.classList.add('checkerboard-bg');
+        el.stickerCanvas.classList.remove('hidden');
+
+        // Render initial frame at 60fps
+        renderStickerFrame();
+
+        // Trigger physical "Lift" animation + haptic pop
+        requestAnimationFrame(() => {
+          el.stickerCanvas.classList.add('subject-lifted');
+          el.postExtractContainer.classList.add('visible');
+          el.btnPeekOriginal.classList.remove('hidden');
+          triggerHaptic(35);
+        });
+
+        showToast('Tách nền hoàn tất! Chạm Copy hoặc Lưu PNG', { type: 'success', duration: 2800 });
+      } catch (err) {
+        console.error('AI Extraction Error:', err);
+        state.isProcessing = false;
+        el.aiGlowFrame.classList.remove('is-scanning');
+        el.aiShimmer.classList.remove('active');
+        el.liftHintBadge.classList.remove('hidden');
+        el.preExtractControls.classList.remove('hidden');
+
+        showToast('Lỗi tải mô hình AI (do mạng/CORS)', {
+          type: 'error',
+          duration: 0,
+          actionLabel: 'Thử lại',
+          onAction: () => extractSubject(false)
+        });
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       8. 60FPS HIGH-PRECISION STICKER COMPOSITING ENGINE
+       ------------------------------------------------------------------------- */
+
+    /**
+     * Crops empty transparent margins tightly around the extracted subject and
+     * pre-generates a solid white alpha silhouette canvas for razor-sharp 60fps borders.
+     */
+    function prepareCutoutAssets(cutoutBlob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(cutoutBlob);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+
+          const tmp = document.createElement('canvas');
+          tmp.width = w;
+          tmp.height = h;
+          const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+          tCtx.drawImage(img, 0, 0);
+
+          // Find tight bounding box of non-transparent pixels
+          const { data } = tCtx.getImageData(0, 0, w, h);
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+          let found = false;
+
+          for (let y = 0; y < h; y++) {
+            const rowOffset = y * w * 4;
+            for (let x = 0; x < w; x++) {
+              if (data[rowOffset + x * 4 + 3] > 18) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+                found = true;
+              }
+            }
+          }
+
+          if (!found) {
+            minX = 0; minY = 0; maxX = w - 1; maxY = h - 1;
+          }
+
+          const cropW = Math.max(1, maxX - minX + 1);
+          const cropH = Math.max(1, maxY - minY + 1);
+
+          // 1. Tightly cropped sharp subject canvas
+          const subjectCanvas = document.createElement('canvas');
+          subjectCanvas.width = cropW;
+          subjectCanvas.height = cropH;
+          subjectCanvas.getContext('2d').drawImage(tmp, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+          // 2. Solid Pure-White Silhouette canvas (alpha-dilated smoothly during render)
+          const silCanvas = document.createElement('canvas');
+          silCanvas.width = cropW;
+          silCanvas.height = cropH;
+          const sCtx = silCanvas.getContext('2d');
+          sCtx.drawImage(subjectCanvas, 0, 0);
+          sCtx.globalCompositeOperation = 'source-in';
+          sCtx.fillStyle = '#FFFFFF';
+          sCtx.fillRect(0, 0, cropW, cropH);
+
+          state.cutoutBitmap = subjectCanvas;
+          state.silhouetteCanvas = silCanvas;
+
+          // Configure output sticker canvas with generous padding for outline + shadow
+          el.stickerCanvas.width = cropW + STICKER_PADDING * 2;
+          el.stickerCanvas.height = cropH + STICKER_PADDING * 2;
+
+          resolve();
+        };
+        img.onerror = (e) => {
+          URL.revokeObjectURL(url);
+          reject(e);
+        };
+        img.src = url;
+      });
+    }
+
+    /**
+     * Schedules a single rAF compositing pass for locked 60fps slider responsiveness.
+     */
+    function scheduleStickerRender() {
+      if (!state.isExtracted || state.renderQueued) return;
+      state.renderQueued = true;
+      requestAnimationFrame(() => {
+        state.renderQueued = false;
+        renderStickerFrame();
+      });
+    }
+
+    /**
+     * Composites drop shadow, smooth multi-angle dilated white sticker outline,
+     * and the crisp extracted subject onto the visible HTML5 canvas.
+     */
+    function renderStickerFrame() {
+      const subject = state.cutoutBitmap;
+      const sil = state.silhouetteCanvas;
+      if (!subject || !sil) return;
+
+      const canvas = el.stickerCanvas;
+      const ctx = canvas.getContext('2d');
+      const pad = STICKER_PADDING;
+      const radius = state.outlineEnabled ? state.outlineWidth : 0;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Step 1: Build clean white border + optional drop shadow onto an offscreen layer
+      if (radius > 0) {
+        const borderLayer = document.createElement('canvas');
+        borderLayer.width = canvas.width;
+        borderLayer.height = canvas.height;
+        const bCtx = borderLayer.getContext('2d');
+
+        // Multi-ring radial dilation guarantees smooth, solid, artifact-free sticker border
+        const rings = radius > 14 ? [radius * 0.5, radius] : [radius];
+        for (const r of rings) {
+          const steps = Math.max(24, Math.ceil(r * 3.2));
+          for (let i = 0; i < steps; i++) {
+            const angle = (i / steps) * Math.PI * 2;
+            const dx = Math.cos(angle) * r;
+            const dy = Math.sin(angle) * r;
+            bCtx.drawImage(sil, pad + dx, pad + dy);
+          }
+        }
+        // Fill interior silhouette cleanly
+        bCtx.drawImage(sil, pad, pad);
+
+        // Draw border layer with optional natural elevation shadow
+        ctx.save();
+        if (state.shadowEnabled) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 9;
+        }
+        ctx.drawImage(borderLayer, 0, 0);
+        ctx.restore();
+
+        // Draw crisp original subject directly on top
+        ctx.drawImage(subject, pad, pad);
+      } else {
+        // No white border: draw subject with optional natural drop shadow
+        ctx.save();
+        if (state.shadowEnabled) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+          ctx.shadowBlur = 20;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 10;
+        }
+        ctx.drawImage(subject, pad, pad);
+        ctx.restore();
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9. TOUCH-HOLD SUBJECT LIFTING INTERACTION (MOBILE & DESKTOP POINTER EVENTS)
+       ------------------------------------------------------------------------- */
+    function startHoldGesture(e) {
+      if (state.isProcessing || state.isExtracted || !state.sourceFile) return;
+      // Ignore right-click
+      if (e.button && e.button !== 0) return;
+
+      state.isHolding = true;
+      el.aiGlowFrame.classList.add('is-pressing');
+
+      // Position touch ripple ring at pointer coordinates
+      const rect = el.canvasSurface.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      el.holdRing.style.left = `${x}px`;
+      el.holdRing.style.top = `${y}px`;
+      el.holdRing.classList.add('active');
+
+      triggerHaptic(15);
+
+      // Hold for 420ms -> Launch Apple Intelligence Extraction!
+      state.holdTimer = setTimeout(() => {
+        if (state.isHolding) {
+          el.holdRing.classList.remove('active');
+          state.isHolding = false;
+          extractSubject(false);
+        }
+      }, 420);
+    }
+
+    function cancelHoldGesture() {
+      if (!state.isHolding) return;
+      state.isHolding = false;
+      if (state.holdTimer) {
+        clearTimeout(state.holdTimer);
+        state.holdTimer = null;
+      }
+      el.aiGlowFrame.classList.remove('is-pressing');
+      el.holdRing.classList.remove('active');
+    }
+
+    el.canvasSurface.addEventListener('pointerdown', startHoldGesture);
+    window.addEventListener('pointerup', cancelHoldGesture);
+    window.addEventListener('pointercancel', cancelHoldGesture);
+
+    // Hold-to-Compare Original Photo Button
+    function showOriginalPeek(show) {
+      if (!state.isExtracted) return;
+      if (show) {
+        triggerHaptic(10);
+        el.stickerCanvas.classList.add('hidden');
+        el.originalPreview.classList.remove('hidden');
+        el.canvasSurface.classList.remove('checkerboard-bg');
+      } else {
+        el.originalPreview.classList.add('hidden');
+        el.stickerCanvas.classList.remove('hidden');
+        el.canvasSurface.classList.add('checkerboard-bg');
+      }
+    }
+
+    el.btnPeekOriginal.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      showOriginalPeek(true);
+    });
+    el.btnPeekOriginal.addEventListener('pointerup', () => showOriginalPeek(false));
+    el.btnPeekOriginal.addEventListener('pointerleave', () => showOriginalPeek(false));
+    el.btnPeekOriginal.addEventListener('pointercancel', () => showOriginalPeek(false));
+
+    /* -------------------------------------------------------------------------
+       10. UI EVENT LISTENERS (INPUTS, STICKER DOCK, DRAG-DROP, PASTE)
+       ------------------------------------------------------------------------- */
+    el.btnSelectFile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.fileInput.click();
+    });
+
+    el.dropZone.addEventListener('click', () => el.fileInput.click());
+
+    el.btnSamplePhoto.addEventListener('click', (e) => {
+      e.stopPropagation();
+      loadSamplePhoto();
+    });
+
+    el.btnChangePhoto.addEventListener('click', () => {
+      triggerHaptic(12);
+      el.fileInput.value = '';
+      el.fileInput.click();
+    });
+
+    el.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) loadUserImage(file);
+    });
+
+    // Global Drag & Drop Support
+    ['dragenter', 'dragover'].forEach((evt) => {
+      document.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evt) => {
+      document.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.remove('drag-over');
+      });
+    });
+
+    document.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadUserImage(file);
+    });
+
+    // Global Ctrl+V / Clipboard Image Paste Support
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            e.preventDefault();
+            loadUserImage(blob);
+            return;
+          }
+        }
+      }
+    });
+
+    // Desktop Quick-Trigger Button
+    el.btnLiftNow.addEventListener('click', () => extractSubject(false));
+
+    // Floating Action Menu Buttons
+    el.btnCopyPng.addEventListener('click', copyPng);
+    el.btnSavePng.addEventListener('click', savePng);
+    el.btnSharePng.addEventListener('click', sharePng);
+
+    // Sticker Studio Controls
+    el.toggleOutline.addEventListener('click', () => {
+      triggerHaptic(15);
+      state.outlineEnabled = !state.outlineEnabled;
+      el.toggleOutline.classList.toggle('on', state.outlineEnabled);
+      el.toggleOutline.setAttribute('aria-checked', String(state.outlineEnabled));
+
+      el.outlineSliderWrap.classList.toggle('opacity-40', !state.outlineEnabled);
+      el.outlineSliderWrap.classList.toggle('pointer-events-none', !state.outlineEnabled);
+      scheduleStickerRender();
+    });
+
+    el.outlineRange.addEventListener('input', (e) => {
+      state.outlineWidth = Number(e.target.value);
+      el.outlineValue.textContent = `${state.outlineWidth}px`;
+      scheduleStickerRender();
+    });
+
+    el.toggleShadow.addEventListener('click', () => {
+      triggerHaptic(15);
+      state.shadowEnabled = !state.shadowEnabled;
+      el.toggleShadow.classList.toggle('on', state.shadowEnabled);
+      el.toggleShadow.setAttribute('aria-checked', String(state.shadowEnabled));
+      scheduleStickerRender();
+    });
+
+    /* -------------------------------------------------------------------------
+       11. NATIVE BUILD KIT EXPORTER (.ZIP: ANDROID JAVA + WINDOWS C# + CI/CD)
+       ------------------------------------------------------------------------- */
+    function openBuildModal() {
+      triggerHaptic(12);
+      el.buildModalBackdrop.classList.remove('hidden');
+      el.buildModalBackdrop.classList.add('flex');
+      requestAnimationFrame(() => {
+        el.buildModalBackdrop.classList.remove('opacity-0');
+        el.buildModalCard.classList.remove('scale-95');
+        el.buildModalCard.classList.add('scale-100');
+      });
+    }
+
+    function closeBuildModal() {
+      el.buildModalBackdrop.classList.add('opacity-0');
+      el.buildModalCard.classList.remove('scale-100');
+      el.buildModalCard.classList.add('scale-95');
+      setTimeout(() => {
+        el.buildModalBackdrop.classList.add('hidden');
+        el.buildModalBackdrop.classList.remove('flex');
+      }, 280);
+    }
+
+    el.btnOpenBuildModal.addEventListener('click', openBuildModal);
+    el.btnCloseBuildModal.addEventListener('click', closeBuildModal);
+    el.btnCancelBuildModal.addEventListener('click', closeBuildModal);
+    el.buildModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === el.buildModalBackdrop) closeBuildModal();
+    });
+
+    /**
+     * Generates and downloads LiftCut-Studio-Native-BuildKit.zip containing
+     * production-ready Web, Android (Java), Windows (C# WPF WebView2), and GitHub Actions CI/CD.
+     */
+    async function exportNativeBuildKit() {
+      if (!window.JSZip) {
+        showToast('Thư viện nén JSZip chưa sẵn sàng, vui lòng thử lại', { type: 'error', duration: 3000 });
+        return;
+      }
+
+      triggerHaptic(25);
+      showToast('Đang đóng gói Native Build Kit (.zip)...', { type: 'loading', duration: 0 });
+
+      try {
+        const zip = new window.JSZip();
+
+        // 1. Web Bundle (Also mirrored into Android assets & Windows wwwroot)
+        zip.file('web/index.html', PRISTINE_HTML_SNAPSHOT);
+        zip.file('android-java/app/src/main/assets/www/index.html', PRISTINE_HTML_SNAPSHOT);
+        zip.file('windows-csharp/wwwroot/index.html', PRISTINE_HTML_SNAPSHOT);
+
+        // 2. Android Java Native Wrapper + Capacitor Config
+        zip.file('android-java/capacitor.config.json', JSON.stringify({
+          appId: 'com.liftcut.studio',
+          appName: 'LiftCut Studio',
+          webDir: '../web',
+          bundledWebRuntime: false,
+          android: {
+            backgroundColor: '#000000',
+            allowMixedContent: true
+          }
+        }, null, 2));
+
+        zip.file('android-java/settings.gradle', `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "LiftCutStudio"
+include ':app'
+`);
+
+        zip.file('android-java/build.gradle', `plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}
+`);
+
+        zip.file('android-java/gradle.properties', `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.enableJetifier=true
+`);
+
+        zip.file('android-java/app/build.gradle', `plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.liftcut.studio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.liftcut.studio"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}
+`);
+
+        zip.file('android-java/app/src/main/AndroidManifest.xml', `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:label="LiftCut Studio"
+        android:theme="@style/Theme.AppCompat.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="\${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>
+`);
+
+        zip.file('android-java/app/src/main/res/xml/file_paths.xml', `<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_stickers" path="stickers/" />
+</paths>
+`);
+
+        zip.file('android-java/app/src/main/java/com/liftcut/studio/MainActivity.java', `package com.liftcut.studio;
+
+import android.annotation.SuppressLint;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+import androidx.webkit.WebViewAssetLoader;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+/**
+ * LiftCut Studio - Hardware-Accelerated Android Native Wrapper (Java)
+ * Exposes @JavascriptInterface AndroidBridge for Haptics, MediaStore Gallery Saving,
+ * Native Share Intent, and Clipboard PNG URI support.
+ */
+public class MainActivity extends AppCompatActivity {
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+
+    private final ActivityResultLauncher<Intent> fileChooserLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (filePathCallback == null) return;
+                Uri[] results = null;
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Uri dataUri = result.getData().getData();
+                    if (dataUri != null) {
+                        results = new Uri[]{dataUri};
+                    }
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            });
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        getWindow().setStatusBarColor(Color.BLACK);
+        getWindow().setNavigationBarColor(Color.BLACK);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.BLACK);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+
+        // Serve bundled assets over https://appassets.androidplatform.net for full ESM/WASM compatibility
+        final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Nullable
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                filePathCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("image/*");
+                fileChooserLauncher.launch(Intent.createChooser(intent, "Chọn ảnh để tách nền"));
+                return true;
+            }
+        });
+
+        webView.addJavascriptInterface(new AndroidBridge(this), "AndroidBridge");
+        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+    }
+
+    public static class AndroidBridge {
+        private final Context context;
+
+        public AndroidBridge(Context context) {
+            this.context = context;
+        }
+
+        @JavascriptInterface
+        public void vibrate(int durationMs) {
+            Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE));
+            } else {
+                vibrator.vibrate(durationMs);
+            }
+        }
+
+        @JavascriptInterface
+        public void savePngBase64(String base64, String filename) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/LiftCut");
+                }
+                Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri != null) {
+                    try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {
+                        if (out != null) out.write(bytes);
+                    }
+                }
+            } catch (Exception e) {
+                Toast.makeText(context, "Lỗi lưu ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void sharePngBase64(String base64, String filename) {
+            try {
+                Uri contentUri = writeTempStickerUri(base64, filename);
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("image/png");
+                shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent chooser = Intent.createChooser(shareIntent, "Chia sẻ Sticker LiftCut");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(chooser);
+            } catch (Exception e) {
+                Toast.makeText(context, "Lỗi chia sẻ: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void copyPngBase64(String base64) {
+            try {
+                Uri contentUri = writeTempStickerUri(base64, "liftcut-clipboard.png");
+                ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (clipboard != null) {
+                    ClipData clip = ClipData.newUri(context.getContentResolver(), "LiftCut Sticker", contentUri);
+                    clipboard.setPrimaryClip(clip);
+                }
+            } catch (Exception e) {
+                Toast.makeText(context, "Lỗi copy ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        private Uri writeTempStickerUri(String base64, String filename) throws Exception {
+            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+            File dir = new File(context.getCacheDir(), "stickers");
+            if (!dir.exists()) dir.mkdirs();
+            File file = new File(dir, filename);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(bytes);
+            }
+            return FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", file);
+        }
+    }
+}
+`);
+
+        // 3. Windows C# WPF + Microsoft.Web.WebView2 Wrapper
+        zip.file('windows-csharp/LiftCutStudio.csproj', `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LiftCutStudio</AssemblyName>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2739.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\\index.html" LogicalName="LiftCutStudio.index.html" />
+  </ItemGroup>
+</Project>
+`);
+
+        zip.file('windows-csharp/App.xaml', `<Application x:Class="LiftCutStudio.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+</Application>
+`);
+
+        zip.file('windows-csharp/App.xaml.cs', `using System.Windows;
+
+namespace LiftCutStudio
+{
+    public partial class App : Application
+    {
+    }
+}
+`);
+
+        zip.file('windows-csharp/MainWindow.xaml', `<Window x:Class="LiftCutStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="LiftCut Studio — AI Sticker &amp; Background Remover"
+        Width="1120" Height="760"
+        MinWidth="460" MinHeight="620"
+        Background="#000000"
+        WindowStartupLocation="CenterScreen">
+    <Grid Background="#000000">
+        <wv2:WebView2 x:Name="WebView" DefaultBackgroundColor="Black" />
+    </Grid>
+</Window>
+`);
+
+        zip.file('windows-csharp/MainWindow.xaml.cs', `using System;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Media.Imaging;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
+
+namespace LiftCutStudio
+{
+    public partial class MainWindow : Window
+    {
+        public MainWindow()
+        {
+            InitializeComponent();
+            Loaded += MainWindow_Loaded;
+        }
+
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            string appData = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "LiftCutStudio"
+            );
+            string wwwroot = Path.Combine(appData, "wwwroot");
+            Directory.CreateDirectory(wwwroot);
+
+            // Extract embedded index.html so LiftCutStudio.exe runs anywhere as a single file
+            string indexPath = Path.Combine(wwwroot, "index.html");
+            using (Stream? res = typeof(MainWindow).Assembly.GetManifestResourceStream("LiftCutStudio.index.html"))
+            {
+                if (res != null)
+                {
+                    using FileStream fs = File.Create(indexPath);
+                    res.CopyTo(fs);
+                }
+            }
+
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(appData, "WebView2Data"));
+            await WebView.EnsureCoreWebView2Async(env);
+
+            // Map local wwwroot to virtual HTTPS origin so ESM + ONNX/WASM run at full 60fps
+            WebView.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                "liftcut.local",
+                wwwroot,
+                CoreWebView2HostResourceAccessKind.Allow
+            );
+
+            WebView.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
+            WebView.CoreWebView2.Navigate("https://liftcut.local/index.html");
+        }
+
+        private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            try
+            {
+                string raw = e.TryGetWebMessageAsString();
+                using JsonDocument doc = JsonDocument.Parse(raw);
+                string action = doc.RootElement.GetProperty("action").GetString() ?? "";
+
+                if (action == "copyPng")
+                {
+                    string base64 = doc.RootElement.GetProperty("base64").GetString() ?? "";
+                    byte[] pngBytes = Convert.FromBase64String(base64);
+                    CopyTransparentPngToClipboard(pngBytes);
+                }
+                else if (action == "savePng")
+                {
+                    string base64 = doc.RootElement.GetProperty("base64").GetString() ?? "";
+                    string filename = doc.RootElement.GetProperty("filename").GetString() ?? "liftcut-sticker.png";
+                    byte[] pngBytes = Convert.FromBase64String(base64);
+
+                    var dlg = new SaveFileDialog
+                    {
+                        FileName = filename,
+                        Filter = "PNG Transparent Image (*.png)|*.png",
+                        DefaultExt = ".png"
+                    };
+
+                    if (dlg.ShowDialog() == true)
+                    {
+                        File.WriteAllBytes(dlg.FileName, pngBytes);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Bridge Error: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Places both raw "PNG" stream (preserving alpha transparency for Photoshop/Zalo/Figma)
+        /// and BitmapSource onto the Windows Clipboard simultaneously.
+        /// </summary>
+        private static void CopyTransparentPngToClipboard(byte[] pngBytes)
+        {
+            var dataObject = new DataObject();
+            var pngStream = new MemoryStream(pngBytes);
+            dataObject.SetData("PNG", pngStream, false);
+
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = new MemoryStream(pngBytes);
+            bitmap.EndInit();
+            bitmap.Freeze();
+            dataObject.SetImage(bitmap);
+
+            Clipboard.SetDataObject(dataObject, true);
+        }
+    }
+}
+`);
+
+        // 4. GitHub Actions CI/CD Auto-Compiler (APK + EXE)
+        zip.file('.github/workflows/build-all.yml', `name: Build LiftCut Studio (Android APK + Windows EXE)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Biên dịch Android APK (Java)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APK
+        working-directory: android-java
+        run: gradle assembleDebug
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiftCut-Studio-Android-APK
+          path: android-java/app/build/outputs/apk/debug/*.apk
+
+  build-windows-exe:
+    name: Biên dịch Windows EXE (C# WPF WebView2)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Single-File EXE
+        working-directory: windows-csharp
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Upload Windows EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiftCut-Studio-Windows-EXE
+          path: windows-csharp/publish/LiftCutStudio.exe
+`);
+
+        // 5. Vietnamese 3-Step README Guide
+        zip.file('README_VI.md', `# LiftCut Studio — Hướng Dẫn Biên Dịch APK (Android) & EXE (Windows)
+
+Chào mừng bạn đến với **Native Build Kit** của **LiftCut Studio**!
+Bộ mã nguồn này giúp bạn sở hữu đồng thời file cài đặt **Android (.apk)** viết bằng **Java Native Bridge** và phần mềm **Windows (.exe)** viết bằng **C# WPF + WebView2** chạy siêu mượt 60fps mà **không cần cài đặt Android Studio hay Visual Studio** trên máy cá nhân.
+
+---
+
+## Cách 1: Tự động biên dịch miễn phí bằng GitHub Actions (3 bước — Khuyên dùng)
+
+1. **Bước 1:** Truy cập [GitHub](https://github.com) và tạo một Repository mới (chọn Public hoặc Private đều được).
+2. **Bước 2:** Giải nén file \`.zip\` này và tải toàn bộ thư mục (\`web/\`, \`android-java/\`, \`windows-csharp/\`, \`.github/\`) lên nhánh \`main\` của Repository đó.
+3. **Bước 3:** Vào tab **Actions** trên GitHub -> đợi khoảng 2-3 phút cho luồng **Build LiftCut Studio** chạy xong dấu tích xanh -> kéo xuống mục **Artifacts** để tải trực tiếp:
+   - \`LiftCut-Studio-Android-APK\` (chép vào điện thoại Android và bấm cài đặt luôn)
+   - \`LiftCut-Studio-Windows-EXE\` (mở chạy thẳng trên Windows 10/11)
+
+---
+
+## Cách 2: Tự build trực tiếp trên máy tính (dành cho lập trình viên)
+
+### Android (Java)
+- Mở thư mục \`android-java/\` bằng **Android Studio** -> chọn **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+
+### Windows (C# WPF + WebView2)
+- Mở terminal trong thư mục \`windows-csharp/\` và chạy lệnh:
+  \`\`\`bash
+  dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+  \`\`\`
+- File \`LiftCutStudio.exe\` hoàn chỉnh sẽ nằm trong \`bin/Release/net8.0-windows/win-x64/publish/\`.
+`);
+
+        // Generate & trigger .zip download
+        const content = await zip.generateAsync({
+          type: 'blob',
+          compression: 'DEFLATE',
+          compressionOptions: { level: 6 }
+        });
+
+        const url = URL.createObjectURL(content);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'LiftCut-Studio-Native-BuildKit.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+        closeBuildModal();
+        showToast('Đã tải xong LiftCut-Studio-Native-BuildKit.zip!', { type: 'success', duration: 3400 });
+      } catch (err) {
+        console.error('Zip generation error:', err);
+        showToast('Không thể tạo file nén Build Kit', { type: 'error', duration: 3000 });
+      }
+    }
+
+    el.btnDownloadBuildKit.addEventListener('click', exportNativeBuildKit);
+  </script>
+
+</body></html>

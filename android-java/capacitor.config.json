@@ -1,0 +1,10 @@
+{
+  "appId": "com.liftcut.studio",
+  "appName": "LiftCut Studio",
+  "webDir": "../web",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": true
+  }
+}
